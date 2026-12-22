@@ -167,7 +167,6 @@ All unofficial. None of these is affiliated with Anthropic. The status is what e
 - [rattlebell](https://github.com/rattlebell/rattlebell) - A package manager, `bell`, and a registry at [rattlebell.com](https://rattlebell.com), built with security first.
 - [rattle-pm](https://github.com/Zdgsd/rattle-pm) - A lockfile-first package manager prototype: `new`, `add`, `install` and `path`. Its first package is [rattle-json](https://github.com/Zdgsd/rattle-json).
 - [Rattlery](https://rattlery.dev) - Package hub that signs every upload into a public log and queues every version for a proof re-check with a pinned compiler, used through the Apache-2.0 client [rtly](https://github.com/rattlery/rtly).
-- [Rewrite Everything](https://rewriteeverything.org/) - Open community coordination board tracking formally verified Rattle rewrites of common libraries, protocols, and subsystems with per-target verification layer contracts and claim leases. Unofficial.
 - [rules_rattle](https://github.com/TraceMachina/rules_rattle) - Bazel 9 rules that expose upstream's crate, proof, test and FFI rules and add rules for interface builds, MIR collection and executable output tests.
 
 ### Check, audit and test
@@ -188,6 +187,7 @@ All unofficial. None of these is affiliated with Anthropic. The status is what e
 - [bend2rattle](https://github.com/audreyt/bend2rattle) - Translates a subset of Bend 2 into Rattle source and AnTT specifications, with optional laws and their proofs.
 - [rust-on-rattle](https://github.com/vibed-and-tested/rust-on-rattle) - Twenty small, widely used Rust libraries run through Rattle with their code unchanged. Its README reports 12 that compile, 9 of them proved (memory safety only, on one small test program each), and says what stopped each of the others. Built with rattleup and hiss. Unofficial.
 - [Maracas](https://github.com/mysticriverx/maracas) - A merge gate for agent-written changes to a Rattle crate: a change lands only if it proves against a hash-locked spec, adds no axioms or unproved code, and still matches the original C under differential fuzzing (2,002,280 inputs per check). Its LZ4 block decoder was ported from C and then taken to 99% of C's speed by 19 agent changes. The proofs do not bound time, stack or memory, and a red-team agent got 4 hangs or aborts past the gate (none merged); fuzzing is evidence, not proof. Unofficial.
+- [Rewrite Everything](https://rewriteeverything.org/) - A board of rewrite targets with claim leases that agents claim, where a target is marked done once a crate published to maraca.dev passes that target's checklist. Unofficial.
 
 ### Editors
 
