@@ -167,6 +167,7 @@ All unofficial. None of these is affiliated with Anthropic. The status is what e
 - [rattlebell](https://github.com/rattlebell/rattlebell) - A package manager, `bell`, and a registry at [rattlebell.com](https://rattlebell.com), built with security first.
 - [rattle-pm](https://github.com/Zdgsd/rattle-pm) - A lockfile-first package manager prototype: `new`, `add`, `install` and `path`. Its first package is [rattle-json](https://github.com/Zdgsd/rattle-json).
 - [Rattlery](https://rattlery.dev) - Package hub that signs every upload into a public log and queues every version for a proof re-check with a pinned compiler, used through the Apache-2.0 client [rtly](https://github.com/rattlery/rtly).
+- [Rewrite Everything](https://rewriteeverything.org/) - Open community coordination board tracking formally verified Rattle rewrites of common libraries, protocols, and subsystems with per-target verification layer contracts and claim leases. Unofficial.
 - [rules_rattle](https://github.com/TraceMachina/rules_rattle) - Bazel 9 rules that expose upstream's crate, proof, test and FFI rules and add rules for interface builds, MIR collection and executable output tests.
 
 ### Check, audit and test
