@@ -232,6 +232,7 @@ Stars on 20 December 2026, three days after the release.
 - [Music Box](https://github.com/IndyWH/music-box-tracker) - A four-channel ProTracker MOD tracker for Linux. The core is Rattle with nine theorems checked by AnTT, from playback to saving; the window is Rust, tested and not proved.
 - [rablog](https://github.com/nwnuyhs/rablog) - A Hugo-style static blog generator in the Rust dialect, compiled by the Rattle compiler: Markdown to a site with RSS, a sitemap and an optional admin page. Its README reports 1,000 posts built in about 0.3 s by a 1.1 MB binary.
 - [lector](https://github.com/olivetty/lector) - A web reader for AI agents that fetches a page over its own TLS (no OpenSSL, no C) and returns Markdown without the text the page hides, from one binary of about 900 KB. Its README says what is proved and what is not.
+- [merm](https://github.com/apenugon/merm) - A Mermaid-to-SVG engine (flowcharts, sequence, state, ER and class diagrams, three themes) in one 444 KB static x86-64 Linux binary with no Node.js or Chromium. Its README reports 0.12 ms cold-start renders (9.4 us in-process) versus 864 ms for `mmdc` on its 12-node architecture diagram; `PROOFS.md` separates what is proved (whole-program memory and bounds safety with 0 axioms, plus five standalone AnTT theorems in `merm_core` including XSS-free XML escaping and canvas bounds) from what is tested (diagram parsing and SVG visual layout).
 
 ### Games, graphics and interfaces
 
