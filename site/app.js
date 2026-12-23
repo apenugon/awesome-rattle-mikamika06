@@ -67,6 +67,7 @@
       const top = barTop();
       if (scrollY > top + 2) W.scrollTo(0, top);
     }
+    groups.forEach(g => { if (g.classList.contains('in')) g.classList.add('done'); });
     if (!animate) return;
     const dy0 = scrollY - y0;
     let k = 0;
@@ -74,13 +75,13 @@
       if (c.hidden) continue;
       const r = c.getBoundingClientRect();
       if (!near(r)) continue;
-      c.closest('.grp')?.classList.add('in');
+      c.closest('.grp')?.classList.add('in', 'done');
       const f = first.get(c);
       if (f) {
         const dx = f.left - r.left, dy = f.top - r.top - dy0;
-        if (Math.abs(dx) + Math.abs(dy) > 1) c.animate([{ transform: `translate(${dx}px,${dy}px)` }, { transform: 'none' }], { duration: 620, easing: 'cubic-bezier(.2,.8,.2,1)' });
+        if (Math.abs(dx) + Math.abs(dy) > 1) c.animate([{ transform: `translate(${dx}px,${dy}px)` }, { transform: 'none' }], { duration: 340, easing: 'cubic-bezier(.2,.8,.2,1)' });
       } else {
-        c.animate([{ opacity: 0, transform: 'translateY(16px) scale(.98)' }, { opacity: 1, transform: 'none' }], { duration: 560, delay: Math.min(k++, 12) * 28, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'backwards' });
+        c.animate([{ opacity: 0, transform: 'translateY(16px) scale(.98)' }, { opacity: 1, transform: 'none' }], { duration: 320, delay: Math.min(k++, 10) * 14, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'backwards' });
       }
     }
   };
