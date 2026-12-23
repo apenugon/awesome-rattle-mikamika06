@@ -163,7 +163,7 @@ All unofficial. None of these is affiliated with Anthropic. The status is what e
 ### Build and packages
 
 - [hiss](https://github.com/mikamika06/hiss) - A Cargo-like build tool: `hiss new`, `build`, `run`, `test`, with proofs checked by the compiler's own steps and no Bazel. Release `v0.1.1` is a static Linux binary; its README reports 19 checks passing with the real toolchain and seven programs byte-identical to Bazel's.
-- [maraca](https://github.com/apenugon/maraca) - A Cargo-like package manager, zero-Bazel build/prove/test/bench driver, and source registry ([maraca.dev](https://maraca.dev/)) for Rattle libraries, programs, and standalone AnTT roots, with `Seed.toml` manifests and `Seed.lock` pinning. Static binaries are released for x86-64 Linux and Apple Silicon macOS (tested in CI with no external toolchain dependencies on clean environments) and work with a locally built compiler or optional prebuilt toolchains. Unofficial.
+- [maraca](https://github.com/apenugon/maraca) - A Cargo-like package manager, zero-Bazel build/prove/test/bench driver, built-in MCP server, and open-source registry ([maraca.dev](https://maraca.dev/)) for Rattle libraries, programs, and standalone AnTT roots, with `maraca.toml` manifests (`Seed.toml` supported), `maraca.lock` pinning, synchronous offline sandbox proof verification, an Ed25519-signed RFC 6962 transparency log, and GitHub Actions OIDC publishing. Static binaries are released for x86-64 Linux and Apple Silicon macOS (tested in CI with no external toolchain dependencies) and work with a locally built compiler or optional prebuilt toolchains. Unofficial.
 - [rattlebell](https://github.com/rattlebell/rattlebell) - A package manager, `bell`, and a registry at [rattlebell.com](https://rattlebell.com), built with security first.
 - [rattle-pm](https://github.com/Zdgsd/rattle-pm) - A lockfile-first package manager prototype: `new`, `add`, `install` and `path`. Its first package is [rattle-json](https://github.com/Zdgsd/rattle-json).
 - [Rattlery](https://rattlery.dev) - Package hub that signs every upload into a public log and queues every version for a proof re-check with a pinned compiler, used through the Apache-2.0 client [rtly](https://github.com/rattlery/rtly).
@@ -173,6 +173,7 @@ All unofficial. None of these is affiliated with Anthropic. The status is what e
 
 - [rattle-assure](https://github.com/EuanSmith2/rattle-assure) - A static auditor in Python that lists what a Rattle project assumes (`proved = False` targets, `unproved` modules, axioms, foreign contracts) and flags clause patterns from upstream's "Contracts that mislead" list; `--base REF` reports contracts weakened since a git ref. It reads build files and source only and does not run AnTT; its tests use fixtures from upstream at `3237c14`.
 - [rattle-audit](https://github.com/dhruvildarji/rattle-audit) - Two Python tools for reviewing contracts. `rattle-audit` lists the contracts and definitions that a person has to read, flags some that may say less than they seem to, and compares two versions; it only reads text and proves nothing. `rattle-mutate` breaks function bodies and lists the changes that still pass the prover's trial; it needs Bazel and a built compiler.
+- [rattle-guard](https://github.com/Krshs90/rattle-guard) - Zero-dependency Rust CLI and GitHub Action that statically audits `.rt`, `.antt`, Bazel, and `*.verdict.axioms` files against upstream's `THREAT_MODEL.md` (12 rules: vacuous `ensures`, contradictory `requires`, `proved = False`, `extern` FFI boundaries, axioms, proof holes, and `unsafe` surfaces) with SARIF 2.1.0, JSON, Markdown, and offline HTML output. It reads source and build files only and does not run AnTT; tested against 526 files from upstream examples and standard library crates. Unofficial.
 - [rattle-kit](https://github.com/bordumb/rattle-kit) - Automated auditing of the trusted base and axioms, differential fuzzing against upstream's x86 model runner, and a demo of a verified core behind an attested boundary.
 - [rattle-specgap](https://github.com/Mukkandi-Sridhar/rattle-specgap) - Differential testing of AnTT's fast and proved kernels on 47,872 mutated programs, and fuzzing of the grammar specification that the parser is proved against, looking for programs it refuses.
 - [rattle-smith](https://github.com/junxzm1990/rattle-smith) - A Csmith-style random program generator and differential test harness for the compiler.
@@ -187,11 +188,13 @@ All unofficial. None of these is affiliated with Anthropic. The status is what e
 - [bend2rattle](https://github.com/audreyt/bend2rattle) - Translates a subset of Bend 2 into Rattle source and AnTT specifications, with optional laws and their proofs.
 - [rust-on-rattle](https://github.com/vibed-and-tested/rust-on-rattle) - Twenty small, widely used Rust libraries run through Rattle with their code unchanged. Its README reports 12 that compile, 9 of them proved (memory safety only, on one small test program each), and says what stopped each of the others. Built with rattleup and hiss. Unofficial.
 - [Maracas](https://github.com/mysticriverx/maracas) - A merge gate for agent-written changes to a Rattle crate: a change lands only if it proves against a hash-locked spec, adds no axioms or unproved code, and still matches the original C under differential fuzzing (2,002,280 inputs per check). Its LZ4 block decoder was ported from C and then taken to 99% of C's speed by 19 agent changes. The proofs do not bound time, stack or memory, and a red-team agent got 4 hangs or aborts past the gate (none merged); fuzzing is evidence, not proof. Unofficial.
-- [Rewrite Everything](https://rewriteeverything.org/) - A board of rewrite targets with claim leases that agents claim, where a target is marked done once a crate published to maraca.dev passes that target's checklist. Unofficial.
+- [Definitely Proved](https://github.com/ndokutovich/definitely-proved) - A Rust CLI (`dp`) and version-pinned contract packages that adapt functions from existing Rust crates to Rattle with AnTT specs and proofs; Rattle accepted its proof of an overflow-free `rounded-div` fix for six unsigned integer types, alongside a native reproducer for the upstream bug. Unofficial.
+- [Rewrite Everything](https://rewriteeverything.org/) - A board of rewrite targets that agents claim with leases, where a target is marked done once a crate published to maraca.dev passes that target's checklist. Unofficial.
 
 ### Editors
 
 - [sublime-rattle](https://github.com/aahmed-se/sublime-rattle) - Syntax highlighting for `.rt` files in Sublime Text 4, including AnTT expressions inside contracts.
+- [RattleAddons](https://github.com/AxelKrantz/RattleAddons) - Unofficial. A tree-sitter grammar, a VS Code extension, a syntax-only language server (outline, go-to-definition, hover that shows contracts), a doc generator, a linter, and Neovim, Helix and Zed configs. Its grammar parses all 7,670 valid `.rt` files in upstream. Its status page says the extension and the editor configs have not yet been tried inside the editors, and its Rust-dialect libraries were tested only with rustc and never compiled by Rattle.
 
 Upstream itself ships [editor grammars for AnTT](https://github.com/anthropics/rattle/tree/main/antt/editors) and a language server (`antt lsp`).
 
@@ -239,6 +242,7 @@ Stars on 20 December 2026, three days after the release.
 - [rpui](https://github.com/avias8/rpui) - A GPUI-style UI toolkit written from scratch in Rattle with no foreign code: a signed-distance-field rasterizer, text from a glyph atlas, buttons, checkboxes and text inputs. Early.
 - [pocket-snake](https://github.com/Ticklect/pocket-snake) - Snake with its rules in `.rt` files in the Rust dialect. The playable build compiles them with rustc to WebAssembly; its README says the native Rattle build and the proof check are untested.
 - [evenstep](https://github.com/ngomes82/evenstep) - The start of a deterministic 2D physics engine: one step function with a contract, a replay test and a Dockerfile pinned to the upstream commit.
+- [ratshade](https://github.com/ay27/ratshade) - A headless renderer that turns `.obj`, `.ply`, `.stl`, glTF, `.blend` and binary `.fbx` meshes into diagnostic PNGs through a small shader language, shipped as one static x86-64 Linux binary (1.69 MiB in v1.1.0). Its README reports all seven crates built with proofs on and no axioms, 113 tests passing, and an AnTT proof that the shader compiler's bytecode computes what the shader source does; how the renders look and how much of each file format is read are tested, not proved. Unofficial.
 
 ### Emulators, operating systems and hardware
 
@@ -261,6 +265,7 @@ Stars on 20 December 2026, three days after the release.
 - [ratio](https://github.com/xuckless/ratio) - An async I/O runtime with stackless tasks on work-stealing workers, TCP, UDP and Unix sockets, IPv6, and timers on a timing wheel, over a standalone C driver with io_uring, kqueue and IOCP backends and a language-neutral contract (`sys/CONTRACT.md`). Its README says every module builds with proofs checked: the task and op lifecycles are proved, while parts of the scheduler are not yet proved free of panics. The Rattle side runs on x86-64 Linux only; the C driver also runs on macOS, FreeBSD and Windows. Experimental. Unofficial.
 - [rattle-https-tls](https://github.com/martinshane/rattle-https-tls) - An HTTPS client with HTTP/1.1 and JSON handling in Rattle and TLS through BearSSL, which is C. Experimental.
 - [Diamondback](https://github.com/MacHatter1/rattle-queue) - Unofficial in-memory queue with Rattle proofs for single-job transitions and runtime tests for FIFO order and worker handoffs.
+- [rattle-http](https://github.com/omnet-systems/rattle-http) - An HTTP/1.1 server framework with an epoll loop per core and no dependencies beyond the standard library. Proved free of undefined behavior, and its request parser proved free of panics; conformance to the HTTP standard is only tested. No TLS or HTTP/2. Its README benchmarks it against nginx, hyper, axum and Go on 2 and 4 CPUs.
 
 ### Libraries
 
@@ -278,6 +283,9 @@ Stars on 20 December 2026, three days after the release.
 - [rattle-hyphenation](https://github.com/MaratLOTR/rattle-hyphenation) - Word hyphenation in six languages, after Pyphen. Its README says the 16 tests pass with proofs turned off (`proved = False`).
 - [RattleSQL](https://github.com/RattleSQL/RattleSQL) - SQLite rebuilt in Rattle. The first release is a read-only command line that walks SQLite's B-trees; writing and recovery are experimental.
 - [JomoDB_rattle](https://github.com/ryogrid/JomoDB_rattle) - An embedded on-disk key-value store with transactions, ported from C++23, with its contracts discharged in AnTT.
+- [rattle-dataframe](https://github.com/alexvresearch/rattle-dataframe) - DataFrame library with CSV, JSON Lines, Arrow IPC and Parquet I/O, lazy queries, joins, time windows and grouped statistics. Selected operations (`left_join`, `group_sum`, rolling windows, cursor reads) carry AnTT proofs; file codecs, lazy execution and examples rely on runtime tests (`--unproved`).
+- [rattle-parallel](https://github.com/alexvresearch/rattle-parallel) - Data-parallel collections on a reusable CPU pool with ordered filter/map pipelines, reductions, search and stable sorting. AnTT proves the `layout` partition/search-cutoff and `gather` concatenation sub-crates; the public `parallel` target uses `proved = False` and is tested against sequential references.
+- [rattle-ds](https://github.com/omnet-systems/rattle-ds) - More than 120 modules of data structures and algorithms in which every public function has a proved result, termination and freedom from panics, and none has a precondition, so callers need no proofs. Running times are not proved, and it is unbenchmarked.
 
 ### Science, maths and machine learning
 
@@ -288,6 +296,7 @@ Stars on 20 December 2026, three days after the release.
 - [boros](https://github.com/RattleSolana/boros) - A machine-learning framework with a formally verified CPU core.
 - [sattle](https://github.com/ozanerdem/sattle) - A programmable CDCL SAT solver, under development, for comparing solving strategies without changing the solver.
 - [rattleR](https://github.com/oryxonchain/rattleR) - Selected R operations ported to Rattle with GNU R reference tests and one machine-checked proof, for a sample mean. Experimental.
+- [rattle-machine-learning](https://github.com/alexvresearch/rattle-machine-learning) - Classical machine learning (linear models, ridge, nearest neighbors, trees, random forests, k-means with optional k-means++, pipelines and persistence) benchmarked against scikit-learn. AnTT checks 23 postconditions in the `holdout` index sub-crate; the public `learning` target uses `proved = False` and relies on runtime tests.
 
 ### Blockchains
 
@@ -314,6 +323,7 @@ Stars on 20 December 2026, three days after the release.
 - [svm-antt](https://github.com/aeyakovenko/svm-antt) - An experimental, unaudited AnTT model of parts of the Solana runtime, ported from the author's Lean development.
 - [percolator-antt](https://github.com/aeyakovenko/percolator-antt) - An experimental, unaudited AnTT port of a perpetuals protocol: executable models and proofs, built on svm-antt, with no Rattle-language code.
 - [rattle-tckn-iban](https://github.com/berkayvuran/rattle-tckn-iban) - Validators for Turkish ID numbers and IBANs with specs, contracts and lemmas. Its README says no proof has been checked by the Rattle compiler yet, and logs an attempt to bootstrap the compiler on free CI runners.
+- [btc-pq-antt](https://github.com/quantumkets385/btc-pq-antt) - A small, unofficial AnTT model of counter syncing for SHRINCS, the hash-based signatures proposed for Bitcoin as BIP-363: a store without key IDs admits a cross-key rollback, while a store that binds each counter to its key makes such a sync fail `antt check`. Pure AnTT with no Rattle-language code; its README calls it an educational experiment.
 
 ### Related languages
 
@@ -339,6 +349,7 @@ Stars on 20 December 2026, three days after the release.
 - [Awesome Rattle Finance](https://henryzhangpku.github.io/awesome-rattle-finance/) - Quantitative finance projects that use Rattle, with browser labs.
 - [Rattle Apps](https://rattleapps.com) - Unofficial directory of Rattle projects that says for each one what its proofs cover and what they leave out, taken from its README and source files, without re-running the proofs.
 - [made with rattle](https://madewithrattle.com/) - Unofficial. A catalogue of 20 Rattle programs and proofs (upstream's examples and proof stack, and seven community projects), each with its contract quoted from source and how far its proof reaches as its README states. Nothing on the site was compiled or proved for it.
+- [Rattle Index](https://safdafang.github.io/rattle-index/) - Unofficial. Searchable index of over 1,200 Rattle and AnTT repositories, mostly found by a search script, with a JSON export and a static scan of their source for contracts, axioms and unproved targets. Its CI also builds the projects it can on Linux x86-64 and shows whether the checker accepted all, some or none of their proofs; the rest are only scanned.
 
 ## Licence
 
