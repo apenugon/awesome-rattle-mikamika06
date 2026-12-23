@@ -106,7 +106,11 @@ def card(it, k):
             f'<p class="d">{rich(it["description"])}</p></a>')
 
 
+STAGES = []
+
+
 def stage(key):
+    STAGES.append(key)
     return (f'<div class="ch-obj" data-gl="{key}" aria-hidden="true">'
             f'<img class="poster" src="media/{key}.webp" width="560" height="560" alt="" loading="lazy" decoding="async"></div>')
 
@@ -239,6 +243,9 @@ def main():
                 .replace("{{JSONLD}}", jsonld(items, modified))
                 .replace("{{ABOUT}}", inline(intros.get(("What is Rattle?", None), "")))
                 .replace("{{BODY}}", body(items, top, intros)))
+    missing = sorted({k for k in STAGES if not (ROOT / "media" / f"{k}.webp").is_file()})
+    if missing:
+        sys.exit("missing poster for 3D stage: " + ", ".join(f"media/{k}.webp" for k in missing))
     if OUT.exists():
         shutil.rmtree(OUT)
     OUT.mkdir(parents=True)

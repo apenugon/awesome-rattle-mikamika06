@@ -9,7 +9,8 @@
 <a href="#guides-and-explanations"><img src="media/readme-learn.webp" width="128" alt="learn"></a>&nbsp;
 <a href="#tools"><img src="media/readme-tools.webp" width="128" alt="tools"></a>&nbsp;
 <a href="#community-projects"><img src="media/readme-projects.webp" width="128" alt="projects"></a>&nbsp;
-<a href="#proofs-checked-with-antt"><img src="media/readme-proofs.webp" width="128" alt="proofs"></a>
+<a href="#proofs-checked-with-antt"><img src="media/readme-proofs.webp" width="128" alt="proofs"></a>&nbsp;
+<a href="#articles-videos-and-discussion"><img src="media/readme-elsewhere.webp" width="128" alt="elsewhere"></a>
 
 </div>
 

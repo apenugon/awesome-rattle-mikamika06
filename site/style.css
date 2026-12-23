@@ -56,6 +56,7 @@ main,.foot{position:relative;z-index:1}
 .count{margin:0 0 0 auto;color:var(--dim);font-size:14px;font-variant-numeric:tabular-nums}
 
 .chapter{max-width:var(--wrap);margin:0 auto;padding:clamp(70px,14vh,170px) var(--pad) 0}
+h2[id],h3[id],h4[id],#most-starred{scroll-margin-top:100px}
 .ch-head,.interlude{display:grid;grid-template-columns:minmax(0,1fr) minmax(260px,500px);align-items:center;gap:clamp(20px,5vw,80px);margin-bottom:clamp(30px,6vh,70px)}
 .ch-head.flip{grid-template-columns:minmax(260px,500px) minmax(0,1fr)}
 .ch-head.flip .ch-obj{order:-1}
@@ -134,13 +135,15 @@ main,.foot{position:relative;z-index:1}
 .nav{gap:22px;font-size:16px}
 .nav .gh{display:none}
 .ch-head,.ch-head.flip,.interlude{grid-template-columns:1fr}
-.ch-obj{max-width:360px;margin:0 auto;order:-1}
+.ch-obj,.ch-head.flip .ch-obj,.interlude .ch-obj{max-width:360px;width:100%;margin:0 auto;order:1}
+h2[id],h3[id],h4[id],#most-starred{scroll-margin-top:150px}
 .count{flex-basis:100%;margin:0}
 .bars a{grid-template-columns:minmax(0,1fr) 64px;grid-template-areas:"name n" "desc n" "track track";row-gap:4px}
 .b-track{margin-top:8px}
 }
 @media (max-width:520px){
 .chip{padding:8px 11px;font-size:14px}
+.chips{max-width:100%;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
 .card{padding:18px 18px 20px}
 }
 @media (prefers-reduced-motion:reduce){

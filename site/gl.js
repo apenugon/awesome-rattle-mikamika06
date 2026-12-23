@@ -534,7 +534,23 @@ float r2=max(sdB2(rq,vec2(.1,.28)),(-.19-.9*abs(rq.x)-rq.y)*.7);
 float rb=ext(min(r1,r2),p.z+.035,.012,.004);
 r=U2(r,vec2(rb,9.));
 return r;}
-vec2 map(vec3 p){if(uKind==0)return book(p);if(uKind==1)return wrench(p);if(uKind==2)return pad(p);return seal(p);}
+float land(vec3 q){vec3 n=normalize(q);float f=.5*(vn(n.xy*3.3+vec2(n.z*1.6,0.))+vn(n.zy*3.3+vec2(5.,n.x*1.6)));f+=.14*(vn(n.xz*7.+2.)-.5);return smoothstep(.6,.63,f);}
+vec2 globe(vec3 p){
+vec3 q=p-vec3(0.,.1,0.);
+float s=(length(q)-.5-.007*land(q))*.9;
+vec2 r=vec2(s,10.);
+vec3 rq=vec3(.917*q.x+.398*q.y,-.398*q.x+.917*q.y,q.z);
+vec3 n=vec3(.765,0.,.644);
+float dn=dot(rq,n);
+float mer=length(vec2(length(rq-n*dn)-.71,dn))-.017;
+float piv=min(length(rq-vec3(0.,.71,0.)),length(rq-vec3(0.,-.71,0.)))-.032;
+r=U2(r,vec2(min(mer,piv),7.));
+vec3 pa=p-vec3(.283,-.551,0.),ba=vec3(-.283,-.25,0.);
+float stem=length(pa-ba*clamp(dot(pa,ba)/dot(ba,ba),0.,1.))-.03;
+float base=ext(length(p.xz)-.3,p.y+.84,.03,.022);
+r=U2(r,vec2(smin(stem,base,.04),7.));
+return r;}
+vec2 map(vec3 p){if(uKind==0)return book(p);if(uKind==1)return wrench(p);if(uKind==2)return pad(p);if(uKind==3)return seal(p);return globe(p);}
 vec3 nor(vec3 p){vec2 e=vec2(.0012,-.0012);return normalize(e.xyy*map(p+e.xyy).x+e.yyx*map(p+e.yyx).x+e.yxy*map(p+e.yxy).x+e.xxx*map(p+e.xxx).x);}
 float occ(vec3 p,vec3 n){float o=0.,s=1.;for(int i=1;i<=4;i++){float h=.025*float(i);o+=(h-map(p+n*h).x)*s;s*=.6;}return clamp(1.-2.5*o,0.,1.);}
 vec3 env(vec3 R){return mix(vec3(.006,.010,.008),vec3(.36,.74,.54),smoothstep(.3,.95,R.y))+vec3(.62,.44,.22)*smoothstep(.2,1.,R.z)*smoothstep(-.6,.3,R.y)*.45+vec3(.55,.34,.12)*smoothstep(.1,.9,-R.z)*.22+vec3(.02,.04,.03)*smoothstep(.2,-.6,R.y);}
@@ -587,6 +603,13 @@ else if(mat==2.){alb=vec3(.60,.53,.38)*(.82+.18*sin(po.z*700.))*(.9+.1*vn(po.xy*
 else if(mat==4.){alb=vec3(.012,.055,.032)*(.9+.2*vn(po.xy*120.));rough=.34;f0=.045;}
 else if(mat==5.){alb=vec3(.008,.011,.01);rough=.45;}
 else if(mat==6.){alb=vec3(.70,.42,.09);rough=.18;f0=.06;}
+else if(mat==10.){vec3 q=po-vec3(0.,.1,0.);vec3 rq=vec3(.917*q.x+.398*q.y,-.398*q.x+.917*q.y,q.z);vec3 n=normalize(rq);float ld=land(q);
+float lon=atan(n.z,n.x),lat=asin(clamp(n.y,-1.,1.));
+float gr=min(abs(fract(lon/.5236+.5)-.5)*.5236*cos(lat),abs(fract(lat/.5236+.5)-.5)*.5236);
+float line=(1.-smoothstep(.003,.009,gr))*(1.-ld);
+alb=mix(vec3(.004,.04,.03)*(.85+.3*vn(n.xz*9.)),vec3(.36,.21,.05)*(.85+.25*vn(n.xy*24.+n.z*9.)),ld);
+alb=mix(alb,vec3(.46,.33,.13),line*.55);
+rough=mix(.18,.5,ld);f0=mix(.05,.04,ld);}
 else{alb=vec3(.016,.15,.07)*(.75+.35*vn(po.xy*vec2(50.,220.)));rough=.65;}
 col=light(P,N,V,alb,rough,f0,ao);}
 col*=mix(.4,1.,ao);
@@ -719,7 +742,7 @@ void main(){float r=dot(vQ,vQ);vec3 c=vec3(.03,.11,.075)*exp(-r*3.2)*uI;o=vec4(c
   const mistVao = vao([{ loc: 0, size: 2, data: qv }, { loc: 1, size: 4, data: seeds(MISTN), inst: 1 }], qi);
   const moteVao = vao([{ loc: 0, size: 2, data: qv }, { loc: 1, size: 4, data: seeds(MOTEN), inst: 1 }], qi);
 
-  const NS = 512, ROWS = 15;
+  const NS = 512, ROWS = 18;
   const spTex = gl.createTexture();
   gl.bindTexture(gl.TEXTURE_2D, spTex);
   gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA32F, NS, ROWS, 0, gl.RGBA, gl.FLOAT, null);
@@ -1114,6 +1137,19 @@ void main(){float r=dot(vQ,vQ);vec3 c=vec3(.03,.11,.075)*exp(-r*3.2)*uI;o=vec4(c
       push([0.68, 0.4, -0.02], [0.8, 0.5, 0]);
       push([0.56, 0.54, 0.12], [0.4, 0.6, -0.6]);
       H = [0.38, 0.58, 0.24]; F = [-0.6, -0.22, 0.8];
+    } else if (kind === 4) {
+      const tail = [[-0.97, 0.06, 0.2], [-0.93, -0.06, 0.19], [-0.88, -0.17, 0.17], [-0.8, -0.26, 0.15], [-0.68, -0.3, 0.12]];
+      push(add(tail[0], [-0.02, 0.12, 0.01]), [-0.6, -0.2, 0.8]);
+      tail.forEach(p => push(add(p, [0, br, 0]), [-0.5, 0.3, 0.8]));
+      const a = PI * 0.95, b = a - 2.6 * PI, n = 30, Rg = 0.592 + br * 0.3;
+      for (let i = 0; i <= n; i++) {
+        const f = i / n, phi = a + (b - a) * f, la = -0.62 + 1.24 * f;
+        const d = [Math.cos(phi) * Math.cos(la), Math.sin(la), Math.sin(phi) * Math.cos(la)];
+        push(add([0, 0.1, 0], mul(d, Rg)), d);
+      }
+      push([0.14, 0.62, 0.5], [0.2, 0.5, -0.8]);
+      push([0.04, 0.78, 0.52], [0, 0.6, -0.8]);
+      H = [-0.04, 0.86, 0.54]; F = [-0.45, -0.16, 1];
     } else {
       const tail = [[-0.52, -0.95, 0.05], [-0.47, -0.88, 0.04], [-0.42, -0.81, 0.03], [-0.38, -0.73, 0.02], [-0.33, -0.66, 0.01]];
       push(add(tail[0], [-0.05, -0.1, 0.02]), [-1, -0.3, 0.3]);
@@ -1136,7 +1172,7 @@ void main(){float r=dot(vQ,vQ);vec3 c=vec3(.03,.11,.075)*exp(-r*3.2)*uI;o=vec4(c
     return { ctrl, ups, head: { p: mul(H, 1 / OS), f: F, u: U } };
   };
 
-  const KINDS = { learn: 0, tools: 1, projects: 2, proofs: 3 };
+  const KINDS = { learn: 0, tools: 1, projects: 2, proofs: 3, elsewhere: 4 };
   const views = CAP && Q.get('solo') && Q.get('solo') !== 'hero'
     ? [D.querySelector(`[data-gl="${Q.get('solo')}"]`)].filter(Boolean)
     : CAP ? [] : [...D.querySelectorAll('[data-gl]')].filter(e => e !== hero && e.dataset.gl in KINDS);
