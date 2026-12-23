@@ -134,6 +134,7 @@ These are the works named in the acknowledgments of [upstream's README](https://
 - [rattle.wiki](https://rattle.wiki) - An unofficial community documentation site, in Chinese.
 - [Rattle-Two-Languages](https://github.com/valorisa/Rattle-Two-Languages) - A guide in French, with runnable examples, to two unrelated languages that share the name Rattle: Anthropic's and another one.
 - [rattle-lang.org](https://rattle-lang.org/) - Unofficial. Independent community field guide covering Rattle's architecture, threat model, interactive contract/AnTT walkthroughs, a Rattle vs. Rust/Verus/Lean comparison, and an ecosystem index; code examples are quoted from upstream rather than compiled in-browser. [Source](https://github.com/rattle-community/rattle-lang.org).
+- [Rattlify](https://hirademami.github.io/rattlify/) - Unofficial. A browser course with 65 short lessons, eight contract puzzles, a game and a printable cheat sheet, in 11 languages. Its code is quoted from upstream or marked as not compiled. [Source](https://github.com/HiradEmami/rattlify).
 
 ## Tools
 
