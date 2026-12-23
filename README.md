@@ -7,7 +7,7 @@
 [![Entries](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fmikamika06.github.io%2Fawesome-rattle%2Fentries.json&query=%24.count&label=entries&color=3df59a&style=flat)](https://mikamika06.github.io/awesome-rattle/)
 ![Checked](https://img.shields.io/badge/last%20checked-20%20Dec%202026-f5b93e?style=flat)
 
-**Tools, projects and proofs for [Rattle](https://github.com/anthropics/rattle), Anthropic's verified Rust-like language, and for AnTT.**
+**Tools, projects and proofs for [Rattle](https://github.com/anthropics/rattle), Anthropic's verified Rust-like programming language, and for AnTT.**
 <br>Every link was opened before it went in. Dead links are caught every week.
 
 <a href="#guides-and-explanations"><img src="media/guides.png" width="150" alt="learn"></a>
@@ -22,8 +22,13 @@
 > [!NOTE]
 > Unofficial: not affiliated with or endorsed by Anthropic. Rattle is a research preview that upstream does not maintain, has not audited and asks people not to use in production. Rules for entries are in [CONTRIBUTING.md](CONTRIBUTING.md).
 
+## What is Rattle?
+
+Rattle is a Rust-like, dependently typed programming language that Anthropic published as a research preview on 17 December 2026. Functions carry `requires` and `ensures` contracts written in AnTT, Anthropic's proof assistant, and the compiler checks the proofs, then turns the program into an x86-64 Linux executable through verified backends, so the guarantees reach the bytes that run. Memory safety is the default. The official repository, [anthropics/rattle](https://github.com/anthropics/rattle), holds source only: no binary release, website or package registry, and bootstrapping the compiler takes hours, which is why this list starts its tools with [prebuilt compilers](#install-the-compiler).
+
 ## Contents
 
+- [What is Rattle?](#what-is-rattle)
 - [Official sources](#official-sources)
 - [What to read first](#what-to-read-first)
 - [Papers that upstream builds on](#papers-that-upstream-builds-on)
