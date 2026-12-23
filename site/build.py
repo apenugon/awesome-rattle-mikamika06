@@ -38,8 +38,15 @@ def where(url):
     return (p.netloc.removeprefix("www.") + p.path).rstrip("/")[:70]
 
 
+def inline(md):
+    out = html.escape(md, quote=False)
+    out = re.sub(r"\[([^\]]+)\]\(([^)\s]+)\)", lambda m: f'<a href="{html.escape(m[2])}">{m[1]}</a>', out)
+    out = re.sub(r"`([^`]+)`", r"<code>\1</code>", out)
+    return re.sub(r"\*\*([^*]+)\*\*", r"<strong>\1</strong>", out)
+
+
 def parse(md):
-    items, top = [], []
+    items, top, intros = [], [], {}
     h2 = h3 = None
     for raw in md.splitlines():
         line = raw.strip()
@@ -54,51 +61,120 @@ def parse(md):
         if h3 == "Most starred":
             if m := re.match(r"^\| \[([^\]]+)\]\(([^)]+)\) \| ([\d,]+) \| (.+) \|$", line):
                 top.append({"name": m[1], "url": m[2], "stars": m[3], "description": m[4]})
+            elif line and not line.startswith("|"):
+                intros.setdefault((h2, h3), line)
             continue
         if m := re.match(r"^(?:- |\d+\. )\[([^\]]+)\]\(([^)]+)\)\s*[-:]?\s*(.*)$", line):
             items.append({"name": m[1], "url": m[2], "description": m[3], "section": h2, "subsection": h3})
-    return items, top
+        elif line and not line.startswith(("-", "|", ">", "<", "[!")) and not re.match(r"^\d+\. ", line):
+            intros.setdefault((h2, h3), line)
+    return items, top, intros
 
 
 def checked_on(md):
-    m = re.search(r"last%20checked-(\d+)%20(\w+)%20(\d{4})", md)
+    m = re.search(r"last%20checked-(\d+)%20(\w+)%20(\d{4})", md) or re.search(r"[Ll]ast checked (\d+) (\w+) (\d{4})", md)
     return f"{m[1]} {m[2]} {m[3]}" if m else ""
 
 
-def body(items, top):
+CHAPTERS = [
+    ("learn", "Learn", "learn", "Upstream's own sources, a reading order, the papers it rests on and guides from the community.",
+     ["Official sources", "What to read first", "Papers that upstream builds on", "Guides and explanations"]),
+    ("tools", "Tools", "tools", None, ["Tools"]),
+    ("projects", "Projects", "community-projects", None, ["Community projects"]),
+    ("elsewhere", "Elsewhere", "elsewhere", "Write-ups, videos and threads about the release, and other lists that track it.",
+     ["Articles, videos and discussion", "Other lists"]),
+]
+PROOFS = "Proofs checked with AnTT"
+PROOFS_LINE = "Models and proofs that AnTT, the proof assistant shipped with Rattle, has checked. Some contain no Rattle code at all."
+
+
+def chapter_of(section, sub):
+    for key, *_rest, secs in CHAPTERS:
+        if section in secs:
+            return "projects proofs" if sub == PROOFS else key
+    return "elsewhere"
+
+
+def card(it, k):
+    name, sub = it["section"], it["subsection"]
+    text = " ".join([plain(it["name"]), plain(it["description"]), it["url"], sub or "", name]).lower()
+    return (f'<a class="card" style="--i:{min(k, 14)}" href="{html.escape(it["url"])}" '
+            f'data-c="{chapter_of(name, sub)}" data-t="{html.escape(text)}">'
+            f'<span class="glow" aria-hidden="true"></span>'
+            f'<h4 class="n">{rich(it["name"])}</h4>'
+            f'<p class="h">{html.escape(where(it["url"]))}</p>'
+            f'<p class="d">{rich(it["description"])}</p></a>')
+
+
+def stage(key):
+    return (f'<div class="ch-obj" data-gl="{key}" aria-hidden="true">'
+            f'<img class="poster" src="media/{key}.webp" width="560" height="560" alt="" loading="lazy" decoding="async"></div>')
+
+
+def stars(top, intro):
+    import math
+    hi = max(int(t["stars"].replace(",", "")) for t in top)
+    rows = []
+    for k, t in enumerate(top):
+        n = int(t["stars"].replace(",", ""))
+        rows.append(
+            f'<li style="--i:{k};--v:{math.sqrt(n / hi):.3f}"><a href="{html.escape(t["url"])}">'
+            f'<span class="b-name">{html.escape(t["name"])}</span>'
+            f'<span class="b-desc">{html.escape(t["description"])}</span>'
+            f'<span class="b-track"><span class="b-bar"></span></span>'
+            f'<span class="b-n">{t["stars"]}</span></a></li>')
+    note = f'<p class="g-intro">{inline(intro)}</p>' if intro else ""
+    return (f'<div class="grp stars" id="most-starred" data-c="projects"><h4 class="g-head">Most starred</h4>{note}'
+            f'<ol class="bars">{"".join(rows)}</ol></div>')
+
+
+def body(items, top, intros):
     parts = []
-    sections = []
-    for it in items:
-        if not sections or sections[-1][0] != it["section"]:
-            sections.append((it["section"], []))
-        groups = sections[-1][1]
-        if not groups or groups[-1][0] != it["subsection"]:
-            groups.append((it["subsection"], []))
-        groups[-1][1].append(it)
-    for name, groups in sections:
-        parts.append(f'<section class="sec" data-s="{html.escape(name)}">')
-        parts.append(f'<h2 id="{anchor(name)}">{html.escape(name)}</h2>')
-        if name == "Community projects" and top:
-            parts.append('<div class="grp" id="most-starred"><h3>Most starred</h3><ol class="top">')
-            for t in top:
-                parts.append(
-                    f'<li><a href="{html.escape(t["url"])}"><span>{html.escape(t["name"])}'
-                    f'<i>{html.escape(t["description"])}</i></span><b>★ {t["stars"]}</b></a></li>')
-            parts.append("</ol></div>")
-        for sub, entries in groups:
-            parts.append('<div class="grp">')
-            if sub:
-                parts.append(f'<h3 id="{anchor(sub)}">{html.escape(sub)}</h3>')
-            parts.append('<div class="grid">')
-            for k, it in enumerate(entries):
-                text = " ".join([plain(it["name"]), plain(it["description"]), it["url"], sub or "", name]).lower()
-                parts.append(
-                    f'<a class="card" style="animation-delay:{min(k, 24) * 18}ms" href="{html.escape(it["url"])}" '
-                    f'data-s="{html.escape(name)}" data-t="{html.escape(text)}">'
-                    f'<h4 class="n">{rich(it["name"])}</h4>'
-                    f'<p class="h">{html.escape(where(it["url"]))}</p>'
-                    f'<p class="d">{rich(it["description"])}</p></a>')
-            parts.append("</div></div>")
+    flip = False
+    for key, title, anchor_id, line, secs in CHAPTERS:
+        mine = [i for i in items if i["section"] in secs]
+        if not mine:
+            continue
+        single = len(secs) == 1
+        lead = line or intros.get((secs[0], None), "")
+        count = sum(1 for i in mine if i["subsection"] != PROOFS) if key == "projects" else len(mine)
+        parts.append(f'<section class="chapter" data-c="{key}" id="{key}-chapter">')
+        parts.append(f'<header class="ch-head{" flip" if flip else ""}">'
+                     f'<div class="ch-copy"><h2 id="{anchor_id}">{title}</h2>'
+                     f'<p class="ch-line">{inline(lead)}</p>'
+                     f'<p class="ch-count">{count} entries</p></div>{stage(key)}</header>')
+        flip = not flip
+        for sec in secs:
+            entries = [i for i in mine if i["section"] == sec]
+            if not entries:
+                continue
+            parts.append(f'<div class="sec" data-s="{html.escape(sec)}">')
+            if not single:
+                parts.append(f'<h3 class="s-head" id="{anchor(sec)}">{html.escape(sec)}</h3>')
+                if intros.get((sec, None)):
+                    parts.append(f'<p class="s-intro">{inline(intros[(sec, None)])}</p>')
+            groups = []
+            for it in entries:
+                if not groups or groups[-1][0] != it["subsection"]:
+                    groups.append((it["subsection"], []))
+                groups[-1][1].append(it)
+            if sec == "Community projects" and top:
+                parts.append(stars(top, intros.get((sec, "Most starred"), "")))
+            for sub, group in groups:
+                if sub == PROOFS:
+                    parts.append(f'<div class="interlude" data-c="proofs"><div class="ch-copy">'
+                                 f'<h3 class="i-head" id="{anchor(sub)}">{html.escape(sub)}</h3>'
+                                 f'<p class="ch-line">{PROOFS_LINE}</p>'
+                                 f'<p class="ch-count">{len(group)} entries</p></div>{stage("proofs")}</div>')
+                parts.append(f'<div class="grp" data-g>')
+                if sub and sub != PROOFS:
+                    parts.append(f'<h4 class="g-head" id="{anchor(sub)}">{html.escape(sub)}</h4>')
+                    if intros.get((sec, sub)):
+                        parts.append(f'<p class="g-intro">{inline(intros[(sec, sub)])}</p>')
+                parts.append('<div class="grid">')
+                parts.extend(card(it, k) for k, it in enumerate(group))
+                parts.append("</div></div>")
+            parts.append("</div>")
         parts.append("</section>")
     return "\n".join(parts)
 
@@ -149,13 +225,10 @@ def llms(items, top, checked):
 
 def main():
     md = (ROOT / "README.md").read_text()
-    items, top = parse(md)
+    items, top, intros = parse(md)
     checked = checked_on(md)
     modified = subprocess.run(["git", "-C", str(ROOT), "log", "-1", "--format=%cI"],
                               capture_output=True, text=True).stdout.strip()
-    count = lambda s: sum(1 for i in items if i["section"] == s)
-    stats = [(len(items), "entries"), (count("Tools"), "tools"),
-             (count("Community projects"), "projects"), (count("Guides and explanations"), "guides")]
     page = (ROOT / "site" / "page.html").read_text()
     page = (page.replace("{{TITLE}}", html.escape(TITLE))
                 .replace("{{DESC}}", html.escape(DESC))
@@ -163,15 +236,16 @@ def main():
                 .replace("{{REPO}}", REPO)
                 .replace("{{CHECKED}}", html.escape(checked))
                 .replace("{{COUNT}}", str(len(items)))
-                .replace("{{STATS}}", "".join(f'<div class="stat"><b data-n="{n}">{n}</b><span>{l}</span></div>' for n, l in stats))
                 .replace("{{JSONLD}}", jsonld(items, modified))
-                .replace("{{BODY}}", body(items, top)))
+                .replace("{{ABOUT}}", inline(intros.get(("What is Rattle?", None), "")))
+                .replace("{{BODY}}", body(items, top, intros)))
     if OUT.exists():
         shutil.rmtree(OUT)
     OUT.mkdir(parents=True)
     shutil.copytree(ROOT / "media", OUT / "media")
     shutil.copy(ROOT / "site" / "style.css", OUT / "style.css")
     shutil.copy(ROOT / "site" / "app.js", OUT / "app.js")
+    shutil.copy(ROOT / "site" / "gl.js", OUT / "gl.js")
     shutil.copy(ROOT / "README.md", OUT / "README.md")
     (OUT / "index.html").write_text(page)
     (OUT / "llms.txt").write_text(llms(items, top, checked))

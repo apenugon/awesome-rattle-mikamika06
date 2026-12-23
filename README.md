@@ -1,26 +1,20 @@
 <div align="center">
 
-<p><a href="https://mikamika06.github.io/awesome-rattle/"><img src="media/banner.svg" width="880" alt="Awesome Rattle"></a></p>
-
-[![Awesome](https://awesome.re/badge-flat2.svg)](https://awesome.re)
-[![Links](https://github.com/mikamika06/awesome-rattle/actions/workflows/links.yml/badge.svg)](https://github.com/mikamika06/awesome-rattle/actions/workflows/links.yml)
-[![Entries](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fmikamika06.github.io%2Fawesome-rattle%2Fentries.json&query=%24.count&label=entries&color=3df59a&style=flat)](https://mikamika06.github.io/awesome-rattle/)
-![Checked](https://img.shields.io/badge/last%20checked-20%20Dec%202026-f5b93e?style=flat)
+<a href="https://mikamika06.github.io/awesome-rattle/"><img src="media/banner.webp" width="880" alt="awesome-rattle: a green rattlesnake coiled under a beam of light"></a>
 
 **Tools, projects and proofs for [Rattle](https://github.com/anthropics/rattle), Anthropic's verified Rust-like programming language, and for AnTT.**
-<br>Every link was opened before it went in. Dead links are caught every week.
 
-<a href="#guides-and-explanations"><img src="media/guides.png" width="150" alt="learn"></a>
-<a href="#tools"><img src="media/tools.png" width="150" alt="tools"></a>
-<a href="#community-projects"><img src="media/projects.png" width="150" alt="projects"></a>
-<a href="#proofs-checked-with-antt"><img src="media/proofs.png" width="150" alt="proofs"></a>
+[mikamika06.github.io/awesome-rattle](https://mikamika06.github.io/awesome-rattle/)
 
-[**Skip the 4-hour build**](#install-the-compiler) · [**Most starred**](#most-starred) · [**Suggest a project**](https://github.com/mikamika06/awesome-rattle/issues/new?template=project.yml)
+<a href="#guides-and-explanations"><img src="media/readme-learn.webp" width="128" alt="learn"></a>&nbsp;
+<a href="#tools"><img src="media/readme-tools.webp" width="128" alt="tools"></a>&nbsp;
+<a href="#community-projects"><img src="media/readme-projects.webp" width="128" alt="projects"></a>&nbsp;
+<a href="#proofs-checked-with-antt"><img src="media/readme-proofs.webp" width="128" alt="proofs"></a>
 
 </div>
 
 > [!NOTE]
-> Unofficial: not affiliated with or endorsed by Anthropic. Rattle is a research preview that upstream does not maintain, has not audited and asks people not to use in production. Rules for entries are in [CONTRIBUTING.md](CONTRIBUTING.md).
+> Unofficial: not affiliated with or endorsed by Anthropic. Rattle is a research preview that upstream does not maintain, has not audited and asks people not to use in production. Every link was opened before it went in; links last checked 20 Dec 2026. Rules for entries are in [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## What is Rattle?
 
