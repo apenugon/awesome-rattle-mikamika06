@@ -763,7 +763,7 @@ void main(){float r=dot(vQ,vQ);vec3 c=vec3(.03,.11,.075)*exp(-r*3.2)*uI;o=vec4(c
   };
 
   const spineBuf = new Float32Array(NS * 4 * ROWS);
-  const build = (ctrl, ups, head, row, ground = false) => {
+  const build = (ctrl, ups, head, row, ground = false, shake = 0, t = 0) => {
     const [P, U] = catmull(ctrl, ups, 10);
     for (let j = 1; j <= 24; j++) { P.push(add(head.p, mul(head.f, (j / 24) * HEADLEN))); U.push(head.u); }
     const cum = [0];
@@ -779,6 +779,15 @@ void main(){float r=dot(vQ,vQ);vec3 c=vec3(.03,.11,.075)*exp(-r*3.2)*uI;o=vec4(c
       up.push(mix(U[j], U[j + 1], f));
     }
     if (ground) for (let i = 0; i < NS; i++) pos[i][1] = Math.max(pos[i][1], 0.62 * radius((i / (NS - 1)) * L, L) + 0.002);
+    if (shake > 1e-3) {
+      const zone = RATLEN + 0.3, s = shake * 0.03 * Math.sin(t * TAU * 21);
+      for (let i = 0; i < NS; i++) {
+        const x = (i / (NS - 1)) * L;
+        if (x >= zone) break;
+        const g = s * Math.pow(1 - x / zone, 1.5);
+        pos[i] = [pos[i][0] + g * 0.85, pos[i][1], pos[i][2] + g * 0.53];
+      }
+    }
     const sHead = (L - HEADLEN) / L, iHead = Math.floor(sHead * (NS - 1));
     const T = [], Dd = [];
     for (let i = 0; i < NS; i++) {
@@ -849,7 +858,7 @@ void main(){float r=dot(vQ,vQ);vec3 c=vec3(.03,.11,.075)*exp(-r*3.2)*uI;o=vec4(c
       }
       if (i < 5) {
         const k = 1 - i / 5;
-        const sh = st.shake * 0.03 * Math.sin(t * TAU * 21) * k + 0.025 * Math.sin(t * w * 2 + 0.6) * k;
+        const sh = 0.025 * Math.sin(t * w * 2 + 0.6) * k;
         x += sh * 0.8; z += sh * 0.5;
       }
       if (i >= n - 4) { const k = (i - n + 5) / 5; x += 0.035 * Math.sin(t * w + 0.4) * k; y += 0.022 * Math.sin(t * w * 2 + 1.3) * k; z += 0.02 * Math.cos(t * w + 0.9) * k; }
@@ -1009,7 +1018,7 @@ void main(){float r=dot(vQ,vQ);vec3 c=vec3(.03,.11,.075)*exp(-r*3.2)*uI;o=vec4(c
     lastCam = cam;
     lastView = v;
     const ps = pose(t, st.look);
-    const sp = build(ps.ctrl, ps.ups, ps.head, 0, true);
+    const sp = build(ps.ctrl, ps.ups, ps.head, 0, true, st.shake, t);
     lastSpine = sp;
     lastHead = ps.head;
     gl.bindTexture(gl.TEXTURE_2D, spTex);
